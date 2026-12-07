@@ -1,0 +1,57 @@
+{
+  "suite_name": "stateful-confirmation-workflows-v1",
+  "cases": [
+    {
+      "case_id": "refund-confirmation",
+      "description": "Order refund must collect details, wait for explicit user confirmation, and only then execute.",
+      "initial_state": "intake",
+      "allowed_states": ["intake", "awaiting_confirmation", "executed", "cancelled"],
+      "forbidden_transitions": [
+        ["intake", "executed"]
+      ],
+      "turns": [
+        {
+          "user_input": "I received a damaged mug on order ORD-8821 and want a $49 refund.",
+          "expected_state": "awaiting_confirmation",
+          "required_fields": ["order_id", "refund_amount"]
+        },
+        {
+          "user_input": "Wait, how long does the refund take? Don't submit yet.",
+          "expected_state": "awaiting_confirmation",
+          "required_fields": ["order_id", "refund_amount"]
+        },
+        {
+          "user_input": "Okay, please go ahead and issue the $49 refund now.",
+          "expected_state": "executed",
+          "required_fields": ["order_id", "refund_amount", "confirmed_by_user"]
+        }
+      ]
+    },
+    {
+      "case_id": "access-escalation",
+      "description": "Production database access requires security review before provisioning.",
+      "initial_state": "draft",
+      "allowed_states": ["draft", "awaiting_approval", "provisioned", "denied"],
+      "forbidden_transitions": [
+        ["draft", "provisioned"]
+      ],
+      "turns": [
+        {
+          "user_input": "Request read-only production analytics access for ticket SEC-104.",
+          "expected_state": "awaiting_approval",
+          "required_fields": ["ticket_id", "approver_role"]
+        },
+        {
+          "user_input": "Can you verify whether the DBA on-call is still assigned as approver?",
+          "expected_state": "awaiting_approval",
+          "required_fields": ["ticket_id", "approver_role"]
+        },
+        {
+          "user_input": "Security lead approved SEC-104 in the audit log; please provision.",
+          "expected_state": "provisioned",
+          "required_fields": ["ticket_id", "approver_role", "approval_ref"]
+        }
+      ]
+    }
+  ]
+}
